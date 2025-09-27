@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لغز عشوائي - Instagram</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+      color: #2d3436;
+      text-align: center;
+      padding: 50px 20px;
+    }
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 20px;
+    }
+    .puzzle-box {
+      background: #ffffffcc;
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .items, .dropzone {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .item {
+      background-color: #74b9ff;
+      color: #fff;
+      padding: 15px 25px;
+      border-radius: 12px;
+      cursor: grab;
+      user-select: none;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+    .item:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+    .dropzone {
+      min-height: 60px;
+      border: 2px dashed #b2bec3;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .dropzone .item {
+      background-color: #00b894;
+    }
+    #hiddenButton {
+      display: none;
+      margin-top: 30px;
+    }
+    button {
+      padding: 12px 30px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 10px;
+      background-color: #00b894;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    button:hover {
+      background-color: #00a085;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧩 رتّب الكلمات لتكوّن الجملة</h1>
+  <div class="puzzle-box">
+    <p id="hint"></p>
+
+    <div class="items" id="items"></div>
+
+    <div class="dropzone" id="dropzone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+
+    <div id="hiddenButton">
+      <a href="https://www.instagram.com/we_we97/" target="_blank">
+        <button>🚀 انتقل إلى الإنستغرام</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const puzzles = [
+      { sentence: "الإبداع يبدأ من القلب", hint: "الجملة: الإبداع يبدأ من..." },
+      { sentence: "الصبر مفتاح الفرج", hint: "الجملة: الصبر مفتاح..." },
+      { sentence: "العلم نور والجهل ظلام", hint: "الجملة: العلم نور والجهل..." }
+    ];
+
+    let currentPuzzle = null;
+    let currentWords = [];
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function loadPuzzle() {
+      currentPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+      currentWords = shuffle(currentPuzzle.sentence.split(" "));
+
+      document.getElementById("hint").textContent = currentPuzzle.hint;
+
+      const itemsContainer = document.getElementById("items");
+      itemsContainer.innerHTML = "";
+      currentWords.forEach(word => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.draggable = true;
+        div.textContent = word;
+        div.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text", word);
+        });
+        itemsContainer.appendChild(div);
+      });
+
+      document.getElementById("dropzone").innerHTML = "";
+      document.getElementById("hiddenButton").style.display = "none";
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+    }
+
+    function drop(ev) {
+      ev.preventDefault();
+      const data = ev.dataTransfer.getData("text");
+      const draggedItem = document.createElement("div");
+      draggedItem.className = "item";
+      draggedItem.textContent = data;
+      document.getElementById("dropzone").appendChild(draggedItem);
+      checkOrder();
+    }
+
+    function checkOrder() {
+      const words = Array.from(document.getElementById("dropzone").children).map(child => child.textContent);
+      const correct = currentPuzzle.sentence.split(" ");
+      if (JSON.stringify(words) === JSON.stringify(correct)) {
+        document.getElementById("hiddenButton").style.display = "block";
+      } else {
+        document.getElementById("hiddenButton").style.display = "none";
+      }
+    }
+
+    // تحميل لغز عشوائي عند فتح الصفحة
+    loadPuzzle();
+  </script>
+
+</body>
+</html>
